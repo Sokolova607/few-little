@@ -1,0 +1,494 @@
+<!DOCTYPE html>
+<html lang="ru">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0, user-scalable=yes">
+    <title>Интерактивное упражнение: few / a few — little / a little</title>
+    <style>
+        * {
+            box-sizing: border-box;
+            font-family: system-ui, 'Segoe UI', 'Roboto', 'Helvetica Neue', sans-serif;
+        }
+        body {
+            background: linear-gradient(145deg, #f0f7ff 0%, #e9eef4 100%);
+            min-height: 100vh;
+            margin: 0;
+            padding: 20px;
+            display: flex;
+            justify-content: center;
+            align-items: center;
+        }
+        .quiz-container {
+            max-width: 900px;
+            width: 100%;
+            background: white;
+            border-radius: 2rem;
+            box-shadow: 0 20px 35px -12px rgba(0,0,0,0.2);
+            overflow: hidden;
+            padding: 1.5rem 2rem 2rem;
+            transition: all 0.2s;
+        }
+        h1 {
+            font-size: 1.9rem;
+            margin-top: 0;
+            margin-bottom: 0.25rem;
+            color: #1e2f5e;
+            text-align: center;
+            letter-spacing: -0.3px;
+        }
+        .sub {
+            text-align: center;
+            color: #4a627a;
+            border-bottom: 2px solid #cfdfed;
+            padding-bottom: 1rem;
+            margin-bottom: 1.8rem;
+            font-weight: 500;
+        }
+        .score-panel {
+            background: #f8fafc;
+            border-radius: 1.5rem;
+            padding: 0.8rem 1.5rem;
+            margin-bottom: 1.8rem;
+            display: flex;
+            justify-content: space-between;
+            align-items: baseline;
+            flex-wrap: wrap;
+            gap: 10px;
+            box-shadow: inset 0 1px 2px #0001, 0 2px 5px #0001;
+        }
+        .score-box {
+            font-size: 1.5rem;
+            font-weight: 700;
+            background: #1e2f5e;
+            color: white;
+            padding: 0.2rem 1rem;
+            border-radius: 40px;
+        }
+        .grade-box {
+            background: #eef2ff;
+            padding: 0.2rem 1rem;
+            border-radius: 40px;
+            font-weight: 600;
+            color: #1e3a8a;
+        }
+        .question-card {
+            background: white;
+            border: 1px solid #dce5f0;
+            border-radius: 1.2rem;
+            padding: 1rem 1.2rem;
+            margin-bottom: 1rem;
+            transition: all 0.2s;
+            box-shadow: 0 2px 6px rgba(0,0,0,0.03);
+        }
+        .question-text {
+            font-size: 1.2rem;
+            font-weight: 500;
+            margin-bottom: 0.75rem;
+            background: #f9fcff;
+            padding: 0.4rem 0.8rem;
+            border-radius: 1rem;
+            color: #0b2b44;
+        }
+        .options {
+            display: flex;
+            gap: 1.2rem;
+            flex-wrap: wrap;
+            margin: 0.5rem 0 0.5rem;
+        }
+        .option-btn {
+            background: #f0f3f8;
+            border: none;
+            padding: 0.5rem 1.2rem;
+            border-radius: 2rem;
+            font-size: 1rem;
+            font-weight: 600;
+            cursor: pointer;
+            transition: 0.1s linear;
+            color: #1f3a64;
+            box-shadow: 0 1px 2px #0001;
+        }
+        .option-btn:hover {
+            background: #e2e8f0;
+            transform: scale(0.97);
+        }
+        .correct-highlight {
+            background: #b9f6ca;
+            color: #004d1a;
+            border-left: 6px solid #2b7e3a;
+        }
+        .wrong-highlight {
+            background: #ffe0db;
+            color: #a0002a;
+            border-left: 6px solid #d32f2f;
+        }
+        .hint-area {
+            margin-top: 0.7rem;
+            font-size: 0.9rem;
+            background: #fff7e0;
+            border-radius: 1rem;
+            padding: 0.4rem 0.9rem;
+            display: none;
+            color: #8a6e2c;
+            border-left: 4px solid #ffc107;
+        }
+        .hint-area.show {
+            display: block;
+        }
+        .feedback {
+            font-size: 0.8rem;
+            margin-top: 6px;
+            font-weight: 500;
+        }
+        .btn-group {
+            display: flex;
+            justify-content: space-between;
+            gap: 1rem;
+            margin: 1.5rem 0 0.5rem;
+            flex-wrap: wrap;
+        }
+        button {
+            background: #2c3e66;
+            border: none;
+            color: white;
+            font-weight: 600;
+            padding: 0.6rem 1.5rem;
+            border-radius: 2rem;
+            cursor: pointer;
+            transition: 0.2s;
+            font-size: 0.9rem;
+        }
+        button:hover {
+            background: #1f2f4f;
+            transform: scale(0.98);
+        }
+        .reset-btn {
+            background: #3b5c8c;
+        }
+        .hint-global-btn {
+            background: #f4a261;
+            color: #2d1f00;
+        }
+        .result-area {
+            margin-top: 1.2rem;
+            text-align: center;
+            background: #eef2fa;
+            padding: 0.8rem;
+            border-radius: 2rem;
+            font-weight: bold;
+            font-size: 1.2rem;
+        }
+        footer {
+            font-size: 0.7rem;
+            text-align: center;
+            margin-top: 1.5rem;
+            color: #7c8ea0;
+        }
+        @media (max-width: 550px) {
+            .quiz-container { padding: 1rem; }
+            .question-text { font-size: 1rem; }
+        }
+    </style>
+</head>
+<body>
+<div class="quiz-container" id="quizApp">
+    <h1>📘 few / a few &nbsp;&nbsp;|&nbsp;&nbsp; little / a little</h1>
+    <div class="sub">выбери правильный вариант → зелёный / красный</div>
+
+    <div class="score-panel">
+        <span>🏆 Твои очки:</span>
+        <span class="score-box" id="scoreDisplay">0</span>
+        <span>⭐ Оценка (1–5):</span>
+        <span class="grade-box" id="gradeDisplay">—</span>
+    </div>
+
+    <div id="questionsList"></div>
+
+    <div class="btn-group">
+        <button id="hintBtn" class="hint-global-btn">💡 Показать подсказку (перевод + слово)</button>
+        <button id="resetBtn" class="reset-btn">🔄 Пройти заново (перемешать)</button>
+    </div>
+    <div id="resultMessage" class="result-area"></div>
+    <footer>✓ 2 балла — правильный ответ без подсказки &nbsp;|&nbsp; ✓ 1 балл — с подсказкой &nbsp;|&nbsp; Максимум 36 баллов → оценка 5</footer>
+</div>
+
+<script>
+    // ----- ИСХОДНЫЕ ДАННЫЕ (18 предложений, удалены оба про машины) -----
+    // Каждый объект: text (английское предложение с пропуском), correct (нужный вариант), 
+    // hintTranslate (перевод), hintWord (ключевое слово)
+    const rawQuestions = [
+        { text: "There is _____ water in the glass (it's almost empty).", correct: "little", hintTranslate: "В стакане мало воды (почти пусто).", hintWord: "мало" },
+        { text: "I have _____ money (I can't buy anything).", correct: "little", hintTranslate: "У меня мало денег (ничего не могу купить).", hintWord: "мало" },
+        { text: "She has _____ time (she is late).", correct: "little", hintTranslate: "У неё мало времени (она опаздывает).", hintWord: "мало" },
+        { text: "He eats _____ meat (he doesn't like it).", correct: "little", hintTranslate: "Он ест мало мяса (не любит).", hintWord: "мало" },
+        { text: "We have _____ snow this winter (the ground is green).", correct: "little", hintTranslate: "У нас этой зимой мало снега (земля зелёная).", hintWord: "мало" },
+        
+        { text: "I have _____ water (you can drink it).", correct: "a little", hintTranslate: "У меня есть немного воды (можешь выпить).", hintWord: "немного" },
+        { text: "She has _____ money (she can buy a sandwich).", correct: "a little", hintTranslate: "У неё есть немного денег (может купить сэндвич).", hintWord: "немного" },
+        { text: "He has _____ time (he can wait for you).", correct: "a little", hintTranslate: "У него есть немного времени (может подождать тебя).", hintWord: "немного" },
+        { text: "Add _____ salt (the soup needs it).", correct: "a little", hintTranslate: "Добавь немного соли (супу нужно).", hintWord: "немного" },
+        { text: "I speak _____ English (I can say 'hello').", correct: "a little", hintTranslate: "Я говорю немного по-английски (могу сказать 'привет').", hintWord: "немного" },
+        
+        { text: "I have _____ friends (I am lonely).", correct: "few", hintTranslate: "У меня мало друзей (я одинок).", hintWord: "мало" },
+        { text: "She has _____ books (her shelf is empty).", correct: "few", hintTranslate: "У неё мало книг (полка пуста).", hintWord: "мало" },
+        { text: "He has _____ ideas (his head is empty).", correct: "few", hintTranslate: "У него мало идей (голова пуста).", hintWord: "мало" },
+        { text: "We saw _____ birds (the sky was empty).", correct: "few", hintTranslate: "Мы увидели мало птиц (небо было пустым).", hintWord: "мало" },
+        
+        { text: "I have _____ friends (we can play football).", correct: "a few", hintTranslate: "У меня есть несколько друзей (можем поиграть в футбол).", hintWord: "несколько" },
+        { text: "She has _____ books (she can read them).", correct: "a few", hintTranslate: "У неё есть несколько книг (может их прочитать).", hintWord: "несколько" },
+        { text: "He has _____ ideas (let's listen to him).", correct: "a few", hintTranslate: "У него есть несколько идей (давайте послушаем).", hintWord: "несколько" },
+        { text: "We saw _____ birds (let's count them).", correct: "a few", hintTranslate: "Мы увидели несколько птиц (давай посчитаем).", hintWord: "несколько" }
+    ];
+
+    // Глобальное состояние
+    let currentQuestions = [];
+    let score = 0;
+    let totalPossible = 36;  // 18 вопросов * 2 балла максимум
+    
+    const questionsListDiv = document.getElementById('questionsList');
+    const scoreDisplaySpan = document.getElementById('scoreDisplay');
+    const gradeDisplaySpan = document.getElementById('gradeDisplay');
+    const resultMessageDiv = document.getElementById('resultMessage');
+    const hintBtn = document.getElementById('hintBtn');
+    const resetBtn = document.getElementById('resetBtn');
+    
+    function shuffleArray(arr) {
+        for (let i = arr.length - 1; i > 0; i--) {
+            const j = Math.floor(Math.random() * (i + 1));
+            [arr[i], arr[j]] = [arr[j], arr[i]];
+        }
+        return arr;
+    }
+    
+    function getGradeFromScore(scoreValue) {
+        let percent = (scoreValue / totalPossible) * 100;
+        if (percent >= 90) return 5;
+        if (percent >= 75) return 4;
+        if (percent >= 55) return 3;
+        if (percent >= 35) return 2;
+        return 1;
+    }
+    
+    function updateScoreAndGrade() {
+        scoreDisplaySpan.innerText = `${score} / ${totalPossible}`;
+        const gradeVal = getGradeFromScore(score);
+        let gradeText = '';
+        if (gradeVal === 5) gradeText = '5 (Отлично)';
+        else if (gradeVal === 4) gradeText = '4 (Хорошо)';
+        else if (gradeVal === 3) gradeText = '3 (Удовлетворительно)';
+        else if (gradeVal === 2) gradeText = '2 (Неудовлетворительно)';
+        else gradeText = '1 (Провал)';
+        gradeDisplaySpan.innerText = `${gradeText}`;
+        
+        const allAnswered = currentQuestions.length > 0 && currentQuestions.every(q => q.isAnswered === true);
+        if (allAnswered) {
+            let message = `🎯 Результат: ${score} из ${totalPossible} баллов. Оценка: ${gradeVal}`;
+            if (gradeVal === 5) message += ' 🎉 Превосходно!';
+            else if (gradeVal === 4) message += ' 👍 Хорошо!';
+            resultMessageDiv.innerHTML = message;
+        } else {
+            if (resultMessageDiv.innerHTML && !resultMessageDiv.innerHTML.includes('заново')) {
+                resultMessageDiv.innerHTML = '';
+            }
+        }
+    }
+    
+    function recalcScore() {
+        let newScore = 0;
+        for (let q of currentQuestions) {
+            if (q.userAnswer !== null && q.userAnswer === q.correct) {
+                newScore += q.usedHint ? 1 : 2;
+            }
+        }
+        score = newScore;
+        updateScoreAndGrade();
+        return score;
+    }
+    
+    function handleAnswer(qIndex, selectedValue) {
+        const q = currentQuestions[qIndex];
+        if (q.isAnswered) return;
+        
+        q.userAnswer = selectedValue;
+        q.isAnswered = true;
+        
+        recalcScore();
+        renderSingleQuestion(qIndex);
+        
+        const allDone = currentQuestions.every(item => item.isAnswered === true);
+        if (allDone) {
+            const finalGrade = getGradeFromScore(score);
+            resultMessageDiv.innerHTML = `✅ Итог: ${score} из ${totalPossible} баллов. Оценка: ${finalGrade}. Нажмите "Пройти заново" для повторной тренировки.`;
+        }
+    }
+    
+    function showHintForQuestion(qIndex) {
+        const q = currentQuestions[qIndex];
+        const hintDiv = document.getElementById(`hint-${qIndex}`);
+        if (hintDiv) {
+            hintDiv.innerHTML = `📖 Перевод: "${q.hintTranslate}" → <strong style="background:#ffecb3; padding:2px 6px; border-radius:12px;">${q.hintWord}</strong>`;
+            hintDiv.classList.add('show');
+        }
+        if (!q.isAnswered && !q.usedHint) {
+            q.usedHint = true;
+        }
+    }
+    
+    function renderSingleQuestion(index) {
+        const q = currentQuestions[index];
+        const cardDiv = document.getElementById(`q-card-${index}`);
+        if (!cardDiv) return;
+        
+        const questionTextSpan = cardDiv.querySelector('.question-text');
+        if (questionTextSpan) questionTextSpan.innerHTML = `${index+1}. ${q.text}`;
+        
+        const optionsDiv = cardDiv.querySelector('.options');
+        if (optionsDiv) {
+            const btns = optionsDiv.querySelectorAll('.option-btn');
+            if (btns.length === 2) {
+                btns[0].disabled = q.isAnswered;
+                btns[1].disabled = q.isAnswered;
+                btns[0].style.background = '';
+                btns[1].style.background = '';
+            }
+        }
+        
+        if (q.isAnswered && q.userAnswer !== null) {
+            const isCorrect = (q.userAnswer === q.correct);
+            if (isCorrect) {
+                cardDiv.classList.add('correct-highlight');
+                cardDiv.classList.remove('wrong-highlight');
+            } else {
+                cardDiv.classList.add('wrong-highlight');
+                cardDiv.classList.remove('correct-highlight');
+            }
+            let feedbackSpan = cardDiv.querySelector('.feedback-message');
+            if (!feedbackSpan) {
+                feedbackSpan = document.createElement('div');
+                feedbackSpan.className = 'feedback feedback-message';
+                cardDiv.appendChild(feedbackSpan);
+            }
+            if (isCorrect) {
+                feedbackSpan.innerHTML = '✅ Верно!';
+                feedbackSpan.style.color = '#1f6e2f';
+            } else {
+                feedbackSpan.innerHTML = `❌ Ошибка! Правильно: "${q.correct}".`;
+                feedbackSpan.style.color = '#c7362b';
+            }
+        } else {
+            cardDiv.classList.remove('correct-highlight', 'wrong-highlight');
+            const oldFeedback = cardDiv.querySelector('.feedback-message');
+            if (oldFeedback) oldFeedback.remove();
+        }
+    }
+    
+    function renderQuestions() {
+        if (!questionsListDiv) return;
+        questionsListDiv.innerHTML = '';
+        for (let i = 0; i < currentQuestions.length; i++) {
+            const q = currentQuestions[i];
+            const card = document.createElement('div');
+            card.className = 'question-card';
+            card.id = `q-card-${i}`;
+            
+            const questionText = document.createElement('div');
+            questionText.className = 'question-text';
+            questionText.innerText = `${i+1}. ${q.text}`;
+            
+            const optionsDiv = document.createElement('div');
+            optionsDiv.className = 'options';
+            
+            const isUncountable = (q.correct === 'little' || q.correct === 'a little');
+            const optionA = isUncountable ? 'little' : 'few';
+            const optionB = isUncountable ? 'a little' : 'a few';
+            
+            const opt1 = document.createElement('button');
+            opt1.innerText = optionA;
+            opt1.className = 'option-btn';
+            const opt2 = document.createElement('button');
+            opt2.innerText = optionB;
+            opt2.className = 'option-btn';
+            
+            opt1.onclick = () => handleAnswer(i, optionA);
+            opt2.onclick = () => handleAnswer(i, optionB);
+            
+            if (q.isAnswered) {
+                opt1.disabled = true;
+                opt2.disabled = true;
+            }
+            optionsDiv.appendChild(opt1);
+            optionsDiv.appendChild(opt2);
+            
+            const hintButton = document.createElement('button');
+            hintButton.innerText = '💡 Подсказка';
+            hintButton.style.background = '#f4a261';
+            hintButton.style.color = '#2d1f00';
+            hintButton.style.fontSize = '0.75rem';
+            hintButton.style.padding = '0.3rem 1rem';
+            hintButton.style.marginTop = '0.5rem';
+            hintButton.onclick = (e) => {
+                e.stopPropagation();
+                showHintForQuestion(i);
+            };
+            
+            const hintArea = document.createElement('div');
+            hintArea.id = `hint-${i}`;
+            hintArea.className = 'hint-area';
+            
+            card.appendChild(questionText);
+            card.appendChild(optionsDiv);
+            card.appendChild(hintButton);
+            card.appendChild(hintArea);
+            
+            if (q.isAnswered && q.userAnswer !== null) {
+                const isCor = (q.userAnswer === q.correct);
+                if (isCor) card.classList.add('correct-highlight');
+                else card.classList.add('wrong-highlight');
+                const fb = document.createElement('div');
+                fb.className = 'feedback feedback-message';
+                fb.innerText = isCor ? '✅ Верно!' : `❌ Ошибка! Правильно: "${q.correct}".`;
+                fb.style.color = isCor ? '#1f6e2f' : '#c7362b';
+                card.appendChild(fb);
+            }
+            
+            questionsListDiv.appendChild(card);
+        }
+    }
+    
+    function initGame() {
+        let shuffled = [...rawQuestions];
+        shuffled = shuffleArray(shuffled);
+        currentQuestions = shuffled.map(q => ({
+            text: q.text,
+            correct: q.correct,
+            hintTranslate: q.hintTranslate,
+            hintWord: q.hintWord,
+            userAnswer: null,
+            usedHint: false,
+            isAnswered: false
+        }));
+        score = 0;
+        updateScoreAndGrade();
+        resultMessageDiv.innerHTML = '';
+        renderQuestions();
+    }
+    
+    function resetAndShuffle() {
+        initGame();
+    }
+    
+    initGame();
+    resetBtn.addEventListener('click', () => resetAndShuffle());
+    
+    hintBtn.addEventListener('click', () => {
+        const firstUnansweredIndex = currentQuestions.findIndex(q => !q.isAnswered);
+        if (firstUnansweredIndex !== -1) {
+            showHintForQuestion(firstUnansweredIndex);
+            const targetCard = document.getElementById(`q-card-${firstUnansweredIndex}`);
+            if (targetCard) targetCard.scrollIntoView({ behavior: 'smooth', block: 'center' });
+        } else {
+            alert('🎉 Все вопросы уже отвечены! Нажми "Пройти заново" для новой попытки.');
+        }
+    });
+</script>
+</body>
+</html>
